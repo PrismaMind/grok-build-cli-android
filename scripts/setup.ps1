@@ -46,6 +46,17 @@ function Read-YesNo([string]$Prompt, [bool]$DefaultYes) {
     return $answer.Trim() -match '^(y|yes)$'
 }
 
+function Format-JavaPropertyPath([string]$RawPath) {
+    return ($RawPath -replace '\\', '\\' -replace ':', '\:')
+}
+
+function Find-AndroidSdk {
+    foreach ($candidate in @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, (Join-Path $env:LOCALAPPDATA 'Android\Sdk'))) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate)) { return $candidate }
+    }
+    return ''
+}
+
 function Set-PropertiesKey([string]$Path, [hashtable]$Updates) {
     $lines = if (Test-Path -LiteralPath $Path) {
         @(Get-Content -LiteralPath $Path -Encoding UTF8)
@@ -183,6 +194,16 @@ if ($doLocalProps) {
         'grok.bridge.token' = $token
     }
     if ($chosenHost) { $updates['grok.bridge.host'] = $chosenHost }
+    $hasSdkDir = (Test-Path -LiteralPath $LocalPropsPath) -and ((Get-Content -LiteralPath $LocalPropsPath -Raw -Encoding UTF8) -match '(?m)^\s*sdk\.dir\s*=')
+    if (-not $hasSdkDir) {
+        $sdkPath = Find-AndroidSdk
+        if ($sdkPath) {
+            $updates['sdk.dir'] = Format-JavaPropertyPath $sdkPath
+            Write-Output "OK   Android SDK: $sdkPath"
+        } else {
+            Write-Output 'WARN Android SDK not found (set ANDROID_HOME or sdk.dir in local.properties before building APK).'
+        }
+    }
     Set-PropertiesKey -Path $LocalPropsPath -Updates $updates
     Write-Output "LOCAL_PROPERTIES_UPDATED=$LocalPropsPath"
 }
@@ -215,6 +236,7 @@ Write-Output "Auth token file : $TokenPath"
 Write-Output ''
 Write-Output 'Next steps:'
 Write-Output '  1. Start Host + Bridge anytime:  pwsh -NoProfile -File scripts/start.ps1'
-Write-Output '  2. Build Android APK:            .\gradlew.bat :app:assembleDebug'
-Write-Output '  3. Enter Tailscale host, port, and token in the Android app Settings.'
+Write-Output '  2. Stop Host + Bridge anytime:   pwsh -NoProfile -File scripts/stop.ps1'
+Write-Output '  3. Build Android APK (JDK 17+):  $env:JAVA_HOME = ''C:\Program Files\Android\Android Studio\jbr''; .\gradlew.bat :app:assembleDebug'
+Write-Output '  4. Enter Tailscale host, port, and token in the Android app Settings.'
 exit 0

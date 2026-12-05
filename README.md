@@ -72,10 +72,11 @@ pwsh -NoProfile -File scripts/setup.ps1 `
 
 This writes your local settings to `bridge/config.json` (gitignored), which both the session host and bridge read automatically — whether started manually or via Task Scheduler.
 
-### 2. Start Host + Bridge anytime
+### 2. Start or stop Host + Bridge anytime
 
 ```powershell
 pwsh -NoProfile -File scripts/start.ps1
+pwsh -NoProfile -File scripts/stop.ps1
 ```
 
 `scripts/start.ps1` ensures both `bridge/host.mjs` (`127.0.0.1:8788`) and `bridge/server.mjs` (`0.0.0.0:8787`) are running and passes a live health check.
@@ -84,13 +85,13 @@ pwsh -NoProfile -File scripts/start.ps1
 
 ### 3. Build and install the Android APK
 
-If you enabled `local.properties` during `setup.ps1`, your Tailscale host, port, and token are pre-filled in debug builds. Otherwise you can enter them anytime in the app's **Settings** screen (or add `grok.bridge.host`, `grok.bridge.port`, `grok.bridge.token` to gitignored `local.properties`).
+If you enabled `local.properties` during `setup.ps1`, your Tailscale host, port, token, and Android SDK path (`sdk.dir`) are written automatically for debug builds. Otherwise set `ANDROID_HOME` (or `sdk.dir` in `local.properties`) and enter host/port/token in the app's **Settings** screen.
 
-Build the debug APK:
+Build the debug APK (from PowerShell):
 
 ```powershell
-# Point JAVA_HOME to JDK 17+ (e.g. Android Studio's JBR)
-pwsh -NoProfile -Command "$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat :app:assembleDebug"
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+.\gradlew.bat :app:assembleDebug
 ```
 
 Install over USB (`adb install -r app\build\outputs\apk\debug\app-debug.apk`) or publish an in-app OTA drop:
@@ -131,12 +132,13 @@ Precedence for PC bridge & host settings: **environment variable > `bridge/confi
 ## Tests
 
 ```powershell
-# PC bridge unit tests (32 test files)
+# PC bridge unit tests (33 test files)
 Set-Location bridge
 npm test
 
-# Android unit tests + debug APK build
-pwsh -NoProfile -Command "$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug"
+# Android unit tests + debug APK build (from repo root)
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
 ```
 
 ## Security Notes

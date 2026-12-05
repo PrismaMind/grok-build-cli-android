@@ -10,7 +10,7 @@ bridge/server.mjs  (0.0.0.0:8787)
   ├── Static/API routes (bridge/routes.mjs)
   │     ├── /health, /api/sessions, /api/projects, /api/commands
   │     ├── /api/fs, /api/fs/raw, /api/fs/upload, /api/fs/mkdir, /view/*
-  │     ├── /api/update, /api/update/apk
+  │     ├── /api/update/latest, /api/update/apk
   │     ├── /api/tts, /api/tts/voices
   │     └── /api/device  ──▶ WebSocket round-trip to Android app (Shizuku)
   │

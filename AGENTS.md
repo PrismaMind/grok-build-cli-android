@@ -17,11 +17,12 @@ All scripts in `scripts/` require **PowerShell 7 (`pwsh`)** (`#Requires -Version
      -NonInteractive
    ```
    Add `-InstallAutostart` if the user wants Windows Task Scheduler logon autostart (`GrokBuildPhoneHost` + `GrokBuildPhoneBridge`).
-2. **Start both Host (`127.0.0.1:8788`) and Bridge (`0.0.0.0:8787`) anytime:**
+2. **Start or stop both Host (`127.0.0.1:8788`) and Bridge (`0.0.0.0:8787`) anytime:**
    ```powershell
    pwsh -NoProfile -File scripts/start.ps1
+   pwsh -NoProfile -File scripts/stop.ps1
    ```
-   Configuration precedence is `env var > bridge/config.json > default` (`bridge/local-config.mjs`).
+   Configuration precedence is `env var > bridge/config.json > default` (`bridge/local-config.mjs`). `setup.ps1 -WriteLocalProperties` also auto-detects and writes `sdk.dir` to `local.properties` for Gradle builds.
 3. **Restart the bridge after editing `bridge/`** without dropping active sessions owned by `bridge/host.mjs`:
    ```powershell
    pwsh -NoProfile -File scripts/restart-bridge.ps1
@@ -34,11 +35,12 @@ All scripts in `scripts/` require **PowerShell 7 (`pwsh`)** (`#Requires -Version
   Set-Location bridge
   npm test
   ```
-- **Android unit tests + debug APK build** (set `JAVA_HOME` to JDK 17+, e.g. Android Studio's JBR):
+- **Android unit tests + debug APK build** (set `JAVA_HOME` to JDK 17+, e.g. Android Studio's JBR; ensure `sdk.dir` is in `local.properties` or `ANDROID_HOME` is set):
   ```powershell
-  pwsh -NoProfile -Command "$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug"
+  $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+  .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
   ```
-- **Publish in-app OTA APK drop** (`dist/phone-update/latest.json` + `.apk`, installed from phone **Settings** via Shizuku):
+- **Publish in-app OTA APK drop** (`dist/phone-update/latest.json` + `.apk`, served at `GET /api/update/latest` with Bearer auth, installed from phone **Settings** via Shizuku):
   ```powershell
   pwsh -NoProfile -File scripts/publish-phone-update.ps1
   ```
