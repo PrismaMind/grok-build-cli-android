@@ -1,0 +1,14 @@
+{
+  "name": "grok-build-cli-android-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tailscale-reachable PC bridge from the native Android APK to local Grok Build CLI",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

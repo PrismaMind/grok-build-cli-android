@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GrokBuild" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF09070A</item>
+        <item name="android:navigationBarColor">#FF09070A</item>
+        <item name="android:windowBackground">#FF09070A</item>
+    </style>
+</resources>
