@@ -8,11 +8,12 @@ Android APK (ai.grokbuild.phone)
   ▼
 bridge/server.mjs  (0.0.0.0:8787)
   ├── Static/API routes (bridge/routes.mjs)
-  │     ├── /health, /api/sessions, /api/projects, /api/commands
+  │     ├── /health, /api/sessions (GET/POST), /api/projects, /api/commands
   │     ├── /api/fs, /api/fs/raw, /api/fs/upload, /api/fs/mkdir, /view/*
-  │     ├── /api/update/latest, /api/update/apk
-  │     ├── /api/tts, /api/tts/voices
-  │     └── /api/device  ──▶ WebSocket round-trip to Android app (Shizuku)
+  │     ├── /api/update/latest, /api/update/apk, /api/update/install (POST, optional fallback)
+  │     ├── /api/bridge/restart (POST)
+  │     ├── /api/tts (POST), /api/tts/voices (GET)
+  │     └── /api/device (POST) ──▶ WebSocket round-trip to Android app (Shizuku)
   │
   └── NDJSON RPC client (bridge/host-client.mjs) ──▶ 127.0.0.1:8788
                                                            ▼
@@ -35,14 +36,14 @@ bridge/server.mjs  (0.0.0.0:8787)
 
 - **Session discovery:** `bridge/sessions.mjs` reads `~/.grok/sessions` metadata and active turn journals, sorting active sessions ahead of idle ones.
 - **History replay:** `bridge/history.mjs` coalesces streamed `updates.jsonl` chunks, tool calls, thoughts, and compaction notices into compact phone-friendly chat items.
-- **Live streaming:** `bridge/agent.mjs` drives `session/new`, `session/load`, `session/resume`, `session/prompt`, `session/cancel`, `session/set_config_option`, `session/set_model`, `x.ai/session/fork`, and `session/request_permission`.
+- **Live streaming:** `bridge/agent.mjs` drives `session/new`, `session/load`, `session/resume`, `session/prompt`, `session/cancel`, `session/set_config_option`, `session/set_model`, and `session/request_permission`, plus optional `x.ai/session/fork` (`bridge/fork.mjs`) and `rewind/to` (`bridge/rewind.mjs`) which auto-hide in the UI if the CLI returns JSON-RPC `-32601`.
 - **Context & usage:** `bridge/context.mjs` resolves model context windows and compaction thresholds from `~/.grok/config.toml` and `~/.grok/models_cache.json`. `bridge/usage.mjs` tracks account quota updates.
 
 ## File Browser Sandboxing (`bridge/files.mjs`)
 
 - Every `/api/fs`, `/api/fs/raw`, `/api/fs/upload`, `/api/fs/mkdir`, and `/view/*` request is resolved through `resolveUnderRoot(PROJECTS_DIR, target)` (with `PROJECTS_DIR` defaulting to `~/projects` or `GROK_PROJECTS_DIR`).
 - Path traversal (`..`), Windows reserved device names, and directory junctions/symlinks escaping `PROJECTS_DIR` are rejected.
-- Large binary/archive/video extensions (`.mp4`, `.mkv`, `.zip`, `.exe`, etc.) are blocked by `BLOCKED_EXT`, and raw transfers enforce a 64 MB cap.
+- Large binary/archive/video extensions (`.mp4`, `.mkv`, `.webm`, `.avi`, `.mov`, `.zip`, `.7z`, `.exe`, `.dll`, `.apk`) are blocked by `BLOCKED_EXT`, and raw transfers enforce a 64 MiB cap (`RAW_MAX_BYTES = 64 * 1024 * 1024`).
 
 ## Native Stdout/Stderr Ordering Helper (`libgrokorder.so`)
 

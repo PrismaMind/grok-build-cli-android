@@ -1,12 +1,12 @@
 # Phone Device Control (`/api/device`)
 
-When the Android app is connected to your PC bridge and **Shizuku** is running on the phone, your PC (or a Grok Build agent running on your PC) can inspect, test, and automate the phone over Tailscale using `scripts/phone-agent.ps1` (which posts to `POST http://127.0.0.1:8787/api/device`).
+When the Android app is connected to your PC bridge and **Shizuku** is running on the phone, your PC (or a Grok Build agent running on your PC) can inspect, test, and automate the phone over Tailscale using `scripts/phone-agent.ps1` (which posts to `POST http://127.0.0.1:<port>/api/device`, default port `8787` or the port configured in `bridge/config.json` / `GROK_PHONE_PORT`).
 
 Actions execute sequentially behind a bridge mutex so concurrent agent commands do not collide on the phone.
 
 ## Prerequisites
 
-1. PC bridge running (`scripts/start-bridge.ps1`) with `bridge/token.txt` (or `GROK_PHONE_TOKEN`).
+1. PC host and bridge running (`scripts/start.ps1`) with `bridge/token.txt` (or `GROK_PHONE_TOKEN`).
 2. Android app connected to the bridge over Tailscale.
 3. **Shizuku** running on the phone and permission granted to Grok Build.
 4. For screen automation (`elements`, `tap`, `type`, `key`, `gesture`, `wait`), enable **Screen control** in the app's **Settings** screen.

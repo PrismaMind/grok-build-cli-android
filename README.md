@@ -1,6 +1,6 @@
 # Grok Build CLI — Android Remote Workbench
 
-A native Android (Jetpack Compose) client and Node.js PC bridge for **[Grok Build CLI](https://grok.com/builders)** (`grok agent stdio`) over **Tailscale**. No Termux, no remote desktop, no Linux VM on the phone.
+A native Android (Jetpack Compose) client and Node.js PC bridge for **[Grok Build CLI](https://grok.com)** (`grok agent stdio`) over **Tailscale**. No Termux, no remote desktop, no Linux VM on the phone.
 
 > **Built with AI coding agents — and designed to be run and extended by one.**
 > This entire project (Android Jetpack Compose app, Node.js ACP bridge, Shizuku device controller, tests, and scripts) was built with AI coding agents. You don't have to wire everything up by hand: clone the repo, open it in **Grok Build CLI** (or any coding agent on your PC), and ask the agent to configure your projects folder, start the host & bridge, build/install the APK, or customize features for your own workflow. See [`AGENTS.md`](AGENTS.md) for the agent operating guide.
@@ -17,7 +17,7 @@ Android phone (Wi-Fi / 5G)
 
 Instead of a one-way mobile terminal, this app combines three workflows in a single native Android workbench:
 
-1. **Phone → PC (`grok agent stdio` over ACP):** Browse, create, resume, fork, and rewind Grok Build sessions; stream responses with folded tool runs; approve permission and plan cards; queue follow-up prompts; monitor context-window usage; listen via TTS; and self-update the APK over HTTP.
+1. **Phone → PC (`grok agent stdio` over ACP):** Browse, create, and resume Grok Build sessions (plus optional fork/rewind when supported by the connected CLI); stream responses with folded tool runs; approve permission and plan cards; queue follow-up prompts; monitor context-window usage; listen via Android or Grok TTS; and self-update the APK over HTTP.
 2. **PC Agent → Phone (`/api/device` via Shizuku):** Let your Grok Build agent on the PC inspect UI trees, tap/type/swipe, capture screenshots, run shell commands/scripts, read logcat, and install/test *other* Android apps on your physical phone over Tailscale (even on 5G, without USB or wireless ADB).
 3. **Built-in PC File Browser & Two-Way Transfer (`/api/fs`):** Browse project directories under `GROK_PROJECTS_DIR`, preview Markdown/HTML/images directly on the phone, create folders, and upload/download files between phone and PC without leaving the app.
 
@@ -29,16 +29,16 @@ Instead of a one-way mobile terminal, this app combines three workflows in a sin
 
 ## Requirements
 
-- **PC (Windows 10/11):**
-  - Authenticated [Grok Build CLI](https://grok.com) (`grok` binary in `~/.grok/bin` or `GROK_BIN`)
-  - Node.js 22+
-  - PowerShell 7 (`pwsh`) for helper scripts
-  - JDK 17+ / Android SDK (to build the APK)
+- **PC (Windows):**
+  - Authenticated [Grok Build CLI](https://grok.com) (`grok` binary in `~/.grok/bin` or `GROK_BIN`; verified on `grok 1.0.77`)
+  - Node.js (tested on `v24.14.1`; uses ESM, built-in `fetch`, and `node:test`)
+  - PowerShell 7 (`pwsh`) for Windows helper scripts (`scripts/*.ps1`) and Task Scheduler autostart
+  - JDK 17+ & Android SDK to build the APK (AGP `9.1.1`, Gradle `9.3.1`, JVM target `17`; tested with Android Studio JBR / OpenJDK `25.0.4` on Windows 11)
   - [Tailscale](https://tailscale.com) running on both PC and phone
 - **Android phone:**
-  - Android 8.0+ (API 26+)
+  - Configured with `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`; tested on **arm64 Android** (older API levels down to 26 are configured in Gradle but not verified; the bundled `libgrokorder.so` helper is `arm64-v8a` only)
   - Tailscale connected to the same tailnet
-  - Optional: [Shizuku](https://shizuku.rikka.app/) (or Shizuku-Next) for `/api/device` automation and in-app OTA APK self-updates
+  - Optional: [Shizuku](https://shizuku.rikka.app/) (or Shizuku-Next, `moe.shizuku.privileged.api`) for `/api/device` automation and in-app OTA APK self-updates
 
 ## Quick Start
 

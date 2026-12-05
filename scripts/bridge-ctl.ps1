@@ -120,7 +120,7 @@ function Get-NodeExecutable {
     if ($cmd -and $cmd.Source) { return $cmd.Source }
     $fallback = 'C:\Program Files\nodejs\node.exe'
     if (Test-Path -LiteralPath $fallback) { return $fallback }
-    throw 'Node.js was not found on PATH or at C:\Program Files\nodejs\node.exe. Install Node.js 22+ first.'
+    throw 'Node.js was not found on PATH or at C:\Program Files\nodejs\node.exe. Install Node.js first.'
 }
 
 function Get-LocalBridgeConfig {
