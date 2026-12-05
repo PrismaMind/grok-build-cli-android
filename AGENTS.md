@@ -35,6 +35,7 @@ All scripts in `scripts/` require **PowerShell 7 (`pwsh`)** (`#Requires -Version
   Set-Location bridge
   npm test
   ```
+- **Prebuilt APK alternative:** If the user only wants to run the app without installing Android Studio / Android SDK, they can download the prebuilt APK from GitHub Releases and configure host/port/token in the app's **Settings** screen; only PC setup (`scripts/setup.ps1` + `scripts/start.ps1`) is required locally.
 - **Android unit tests + debug APK build** (set `JAVA_HOME` to JDK 17+, e.g. Android Studio's JBR; ensure `sdk.dir` is in `local.properties` or `ANDROID_HOME` is set):
   ```powershell
   $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'

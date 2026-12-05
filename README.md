@@ -33,7 +33,7 @@ Instead of a one-way mobile terminal, this app combines three workflows in a sin
   - Authenticated [Grok Build CLI](https://grok.com) (`grok` binary in `~/.grok/bin` or `GROK_BIN`; verified on `grok 1.0.77`)
   - Node.js (tested on `v24.14.1`; uses ESM, built-in `fetch`, and `node:test`)
   - PowerShell 7 (`pwsh`) for Windows helper scripts (`scripts/*.ps1`) and Task Scheduler autostart
-  - JDK 17+ & Android SDK to build the APK (AGP `9.1.1`, Gradle `9.3.1`, JVM target `17`; tested with Android Studio JBR / OpenJDK `25.0.4` on Windows 11)
+  - Optional (only if building the APK from source instead of using [GitHub Releases](https://github.com/PrismaMind/grok-build-cli-android/releases)): JDK 17+ & Android SDK (AGP `9.1.1`, Gradle `9.3.1`, JVM target `17`; tested with Android Studio JBR / OpenJDK `25.0.4` on Windows 11)
   - [Tailscale](https://tailscale.com) running on both PC and phone
 - **Android phone:**
   - Configured with `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`; tested on **Pixel 10 Pro (arm64, Android 17 and 18)** (older API levels down to 26 are configured in Gradle but not verified; the bundled `libgrokorder.so` helper is `arm64-v8a` only)
@@ -83,7 +83,15 @@ pwsh -NoProfile -File scripts/stop.ps1
 
 *(Optional: register Windows logon autostart so Host + Bridge start automatically after reboot with `scripts/install-host-autostart.ps1` and `scripts/install-bridge-autostart.ps1`, or answer yes during `scripts/setup.ps1`.)*
 
-### 3. Build and install the Android APK
+### 3. Install the Android APK
+
+#### Option 1 — Download prebuilt APK (no Android SDK required)
+
+Download the latest universal APK from **[GitHub Releases](https://github.com/PrismaMind/grok-build-cli-android/releases/latest)** (`grok-build-cli-android-<version>-debug.apk`), verify its checksum against `SHA256SUMS.txt` if desired, and install it on your Android phone.
+
+> **Signing note:** Prebuilt APKs on GitHub Releases are debug-signed for sideloading and contain empty host/token defaults (`DEFAULT_HOST = ""`, `DEFAULT_TOKEN = ""`). If you later switch to an APK built on your own PC, uninstall the release APK first because Android requires matching signatures for upgrades.
+
+#### Option 2 — Build from source
 
 If you enabled `local.properties` during `setup.ps1`, your Tailscale host, port, token, and Android SDK path (`sdk.dir`) are written automatically for debug builds. Otherwise set `ANDROID_HOME` (or `sdk.dir` in `local.properties`) and enter host/port/token in the app's **Settings** screen.
 
@@ -100,7 +108,7 @@ Install over USB (`adb install -r app\build\outputs\apk\debug\app-debug.apk`) or
 pwsh -NoProfile -File scripts/publish-phone-update.ps1
 ```
 
-Open the app, go to **Settings**, verify your PC's Tailscale IPv6/IPv4/MagicDNS host, port (`8787`), and token, and tap **Save & connect**.
+Open the app, go to **Settings**, verify your PC's Tailscale IPv6/IPv4/MagicDNS host, port (`8787`), and token (from `bridge/token.txt`), and tap **Save & connect**.
 
 ## Configuration Reference
 
